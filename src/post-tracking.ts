@@ -1,25 +1,11 @@
-const tracking_parse_pattern =
-  /<ns3:historyRecord>.*?<ns3:OperationAddress>.*?<ns3:Index>(.*?)<\/ns3:Index>.*?<ns3:Description>(.*?)<\/ns3:Description>.*?<\/ns3:OperationAddress>.*?<ns3:OperType>.*?<ns3:Name>(.*?)<\/ns3:Name><\/ns3:OperType><ns3:OperAttr>.*?<ns3:Name>(.*?)<\/ns3:Name><\/ns3:OperAttr><ns3:OperDate>(.*?)<\/ns3:OperDate>.*?<\/ns3:historyRecord>/gm;
+import type { PostTrackingOptions, TrackingHistory } from "./types.ts";
 
-export type TrackingHistory = {
-  /* Last operation in history */
-  last_operation: string;
-  /* Duration in seconds for the first till now */
-  duration: number;
-  /* History of operations */
-  history: {
-    /* Zipcode of the operation */
-    index: number;
-    /* Desciption of the operation */
-    place: string;
-    /* Operation type */
-    operation_type: string;
-    /* Operation description */
-    operation_desc: string;
-    /* Datetime of the operation */
-    datetime: Date;
-  }[];
-};
+export type * from "./types.ts";
+
+const TRACKING_URL = "https://tracking.russianpost.ru/rtm34";
+
+const TRACKING_PARSE_PATTERN =
+  /<ns3:historyRecord>.*?<ns3:OperationAddress>.*?<ns3:Index>(.*?)<\/ns3:Index>.*?<ns3:Description>(.*?)<\/ns3:Description>.*?<\/ns3:OperationAddress>.*?<ns3:OperType>.*?<ns3:Name>(.*?)<\/ns3:Name><\/ns3:OperType><ns3:OperAttr>.*?<ns3:Name>(.*?)<\/ns3:Name><\/ns3:OperAttr><ns3:OperDate>(.*?)<\/ns3:OperDate>.*?<\/ns3:historyRecord>/gm;
 
 export class PostTrackingError extends Error {}
 
@@ -27,7 +13,7 @@ export class PostTracking {
   constructor(
     private readonly login: string,
     private readonly password: string,
-    private readonly options: { language: "RUS" | "ENG" } = { language: "RUS" },
+    private readonly options: PostTrackingOptions = { language: "RUS" },
     private readonly on_error?: (error: PostTrackingError) => void | Promise<void>,
   ) {}
 
@@ -51,7 +37,7 @@ export class PostTracking {
     </soap:Body>
     </soap:Envelope>`;
 
-      const res = await fetch(`https://tracking.russianpost.ru/rtm34`, {
+      const res = await fetch(TRACKING_URL, {
         method: "POST",
         headers: {
           "content-type": "application/soap+xml; charset=utf-8",
@@ -68,13 +54,13 @@ export class PostTracking {
         duration: 0,
       };
 
-      for (const match of xml.matchAll(tracking_parse_pattern)) {
+      for (const match of xml.matchAll(TRACKING_PARSE_PATTERN)) {
         out.history.push({
-          index: +match[1],
-          place: match[2],
-          operation_type: match[3],
-          operation_desc: match[4],
-          datetime: new Date(match[5]),
+          index: +match[1]!,
+          place: match[2]!,
+          operation_type: match[3]!,
+          operation_desc: match[4]!,
+          datetime: new Date(match[5]!),
         });
       }
 
@@ -83,7 +69,8 @@ export class PostTracking {
 
       return out;
     } catch (error) {
-      const err = new PostTrackingError(`API request fialure: ${error.message}`);
+      const message = error instanceof Error ? error.message : String(error);
+      const err = new PostTrackingError(`API request failure: ${message}`);
       if (this.on_error) {
         this.on_error(err);
         return {

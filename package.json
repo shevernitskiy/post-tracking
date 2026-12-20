@@ -1,0 +1,43 @@
+{
+  "name": "@shevernitskiy/post-tracking",
+  "version": "0.1.2",
+  "private": false,
+  "description": "RussianPost tracking API client",
+  "keywords": [
+    "api",
+    "client",
+    "javascript",
+    "library",
+    "nodejs",
+    "post",
+    "russian post",
+    "tracking",
+    "typescript"
+  ],
+  "homepage": "https://github.com/shevernitskiy/post-tracking#readme",
+  "bugs": {
+    "url": "https://github.com/shevernitskiy/post-tracking/issues"
+  },
+  "license": "MIT",
+  "author": "shevernitskiy",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shevernitskiy/post-tracking"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "module": "./src/post-tracking.ts",
+  "scripts": {
+    "format": "bun fmt",
+    "typecheck": "bun check",
+    "lint": "bun lint --fix",
+    "build:npm": "bun run scripts/build-npm.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "^26.6.6"
+  },
+  "engines": {
+    "node": ">= 22"
+  }
+}

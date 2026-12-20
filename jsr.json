@@ -1,0 +1,6 @@
+{
+  "name": "@shevernitskiy/post-tracking",
+  "version": "0.1.2",
+  "exports": "./src/post-tracking.ts",
+  "exclude": ["npm", "node_modules", "scripts", "tests", "run.ts", ".github", "tsconfig.json", "package.json"]
+}

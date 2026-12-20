@@ -1,53 +1,16 @@
-if (Deno.args[0] === undefined) {
-  throw Error("missing version arg!");
-}
+import { rmSync } from "node:fs";
 
 console.log("removing previous files..");
+rmSync("./npm", { recursive: true, force: true });
 
-try {
-  Deno.removeSync("./npm/", { recursive: true });
-} catch {
-  //
-}
-
-try {
-  Deno.mkdir("./npm/");
-} catch {
-  //
-}
-
-console.log("compiling stuff...");
-
-const cmd = new Deno.Command("deno", {
-  args: ["run", "-A", "https://deno.land/x/deno2node/src/cli.ts"],
+console.log("building package..");
+const proc = Bun.spawnSync(["bun", "build", "--library", "./src/post-tracking.ts", "--outdir", "./npm"], {
+  stdout: "inherit",
+  stderr: "inherit",
 });
-await cmd.output();
 
-console.log("writing package.json, version " + Deno.args[0] + "...");
-
-const pakcage = {
-  name: "@shevernitskiy/post-tracking",
-  description: "RussianPost tracking API client",
-  version: Deno.args[0],
-  author: "shevernitskiy",
-  license: "MIT",
-  engines: {
-    node: ">= 18",
-  },
-  repository: {
-    type: "git",
-    url: "https://github.com/shevernitskiy/post-tracking",
-  },
-  files: ["./src", "./mod.js", "./mod.d.ts"],
-  main: "./mod.js",
-  types: "./mod.d.ts",
-  keywords: ["russian post", "tracking", "api", "client", "typescript", "javascript", "deno", "nodejs", "node"],
-};
-Deno.writeTextFileSync("./npm/package.json", JSON.stringify(pakcage, null, 2), { create: true });
-
-console.log("copy some stuff...");
-
-Deno.copyFileSync("./README.md", "./npm/README.md");
-Deno.copyFileSync("./LICENSE", "./npm/LICENSE");
+if (!proc.success) {
+  throw new Error("bun build failed");
+}
 
 console.log("all done!");
